@@ -363,6 +363,15 @@ a,button,.card,.cat,.swc,.hsw,summary,.thumbs>div{touch-action:manipulation;-web
   .hsw{margin:0 auto 70px;padding:16px 26px;gap:20px;touch-action:manipulation}
   .hsw svg{width:28px;height:28px;padding:0}
 }
+.badge{position:absolute;top:10px;right:10px;z-index:2;padding:5px 11px;font-size:.6rem;letter-spacing:.18em;text-transform:uppercase;line-height:1.4;background:linear-gradient(135deg,#ffb36b,#c2417a);color:#fff;border-radius:2px;box-shadow:0 2px 10px rgba(0,0,0,.4);pointer-events:none}
+a.badge{pointer-events:auto}
+.piece p a{color:#ffd48a;border-bottom:1px solid rgba(255,212,138,.5)}
+.piece p a:hover{color:#fff;border-color:#fff}
+
+.vid{position:relative;aspect-ratio:16/9;background:#000}
+.vid iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.play{display:none;position:absolute;left:50%;top:50%;width:56px;height:56px;margin:-28px 0 0 -28px;border-radius:50%;background:rgba(7,7,10,.55);border:1.5px solid rgba(244,242,238,.8);backdrop-filter:blur(3px);pointer-events:none;z-index:2}
+.play::after{content:"";position:absolute;left:22px;top:17px;border-left:17px solid #fff;border-top:11px solid transparent;border-bottom:11px solid transparent}
 
 /* category description: reserve the tallest text's height so the chips and the lamp switch never move between categories */
 .sub.stack{display:grid}.sub.stack>span{grid-area:1/1}</style>
@@ -390,8 +399,8 @@ const RATIOS = [0.8,1,1.25,0.75,1.1];
 const ARTWORKS = window.SITE.artworks.map((a,i)=>{
   const col = a.colors || [(i*47+20)%360,(i*113+200)%360];
   return { ...a, n:i+1, cat:a.category, coll:a.collection, desc:a.description, h1:col[0], h2:col[1],
-    ratio:a.ratio||RATIOS[i%5], wip:a.status==="wip", unavailable:a.status==="unavailable",
-    images:(a.images&&a.images.length?a.images:[null]).map(m=>typeof m==="string"?{src:m}:(m||{})) };
+    ratio:a.ratio||(ytId(a.video)?16/9:RATIOS[i%5]), wip:a.status==="wip", unavailable:a.status==="unavailable",
+    images:(a.images&&a.images.length?a.images:[ytId(a.video)?{src:"https://i.ytimg.com/vi/"+ytId(a.video)+"/hqdefault.jpg"}:null]).map(m=>typeof m==="string"?{src:m}:(m||{})) };
 });
 
 const catOf = id => CATEGORIES.find(c=>c.id===id);
@@ -433,7 +442,7 @@ function Card({ w, go, night, flick, st }){
   return (
     <div ref={ref} className={"card rv"+(shown?" in":"")+(lit?" lit":"")+(kindOf(catOf(w.cat))==="lamp"?" lamp"+(st?"":" mn"):"")+(st?" st":"")+(night?" night":"")+(flick?" fl":"")} style={{"--n":w.n}} onClick={()=>go("piece-"+w.id)}>
       <Art w={w} src={w.thumb||w.images[0].src} alt={w.images[0].alt}/>
-      {w.wip && <span className="tag">Work in progress</span>}<div className="cap"><b>{w.title}</b><i>{w.year} · {catOf(w.cat).name}</i></div>
+      {w.wip && <span className="tag">Work in progress</span>}{w.badge && <span className="badge">{w.video && <span className="play"/>}{badgeOf(w.badge).text}</span>}<div className="cap"><b>{w.title}</b><i>{w.year} · {catOf(w.cat).name}</i></div>
     </div>
   );
 }
@@ -507,6 +516,19 @@ function Gallery({ route, go }){
   );
 }
 
+function ytId(u){ const m = String(u||"").match(/(?:youtu\.be\/|youtube(?:-nocookie)?\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/|live\/))([\w-]{11})/); return m ? m[1] : null; }
+
+const badgeOf = b => typeof b==="string" ? { text:b } : b;
+const linkify = ln => {
+  const out=[], re=/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g; let last=0, m, k=0;
+  while((m=re.exec(ln))){ if(m.index>last) out.push(ln.slice(last,m.index)); out.push(<a key={k++} href={m[2]} target="_blank" rel="noopener noreferrer">{m[1]}</a>); last=m.index+m[0].length; }
+  if(last<ln.length) out.push(ln.slice(last));
+  return out;
+};
+function Rich({ text }){
+  return <>{String(text||"").split("\n").map((ln,i)=><React.Fragment key={i}>{i>0 && <br/>}{linkify(ln)}</React.Fragment>)}</>;
+}
+
 /* Order of works exactly as the category page shows them (collections first, then the rest) */
 const catList = id => {
   const list = ARTWORKS.filter(a=>a.cat===id);
@@ -529,6 +551,7 @@ function Piece({ id, go, ask, ctx }){
   useEffect(()=>setSel(0),[id]);
   if(!w) return <section className="page center"><h2>Not found</h2><a className="more" onClick={()=>go("all")}>All works</a></section>;
   const imgs = w.images.map((m,v)=>({...m,v}));
+  const vid = ytId(w.video);
   const cur = imgs[sel] || imgs[0], c = catOf(w.cat);
   const list = orderFor(ctx,w), k = list.findIndex(a=>a.id===w.id);
   const prev = list[(k-1+list.length)%list.length], next = list[(k+1)%list.length];  return (
@@ -536,8 +559,10 @@ function Piece({ id, go, ask, ctx }){
       <a className="back" onClick={()=>go(w.cat)}>← {c.name}</a>
       <div className="piece">
         <div className="main">
-          <div key={id+"-"+sel} style={{animation:"emerge .9s both"}}><Art w={w} v={cur.v||0} src={cur.src} alt={cur.alt} plain/></div>
-          {cur.caption && <div className="meta" style={{marginTop:12}}>{cur.caption}</div>}
+            {vid ? <>
+              <div className="vid"><iframe src={"https://www.youtube-nocookie.com/embed/"+vid+"?rel=0"} title={w.title} loading="lazy" referrerPolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowFullScreen/></div>
+              <a className="meta" href={"https://www.youtube.com/watch?v="+vid} target="_blank" rel="noopener noreferrer" style={{display:"block",marginTop:12}}>Watch on YouTube ↗</a>
+            </> : <div key={id+"-"+sel} style={{animation:"emerge .9s both",position:"relative"}}> … keep your existing image block here … </div>}          {cur.caption && <div className="meta" style={{marginTop:12}}>{cur.caption}</div>}
           {imgs.length>1 && <div className="thumbs">{imgs.map((m,k)=><div key={k} className={k===sel?"on":""} onClick={()=>setSel(k)}><Art w={{...w,ratio:1}} v={m.v||0} src={m.src} plain/></div>)}</div>}
         </div>
         <div>
@@ -545,7 +570,7 @@ function Piece({ id, go, ask, ctx }){
           <div className="meta">{w.year} · {w.medium||c.medium} · {w.size}</div>
           {w.coll && <div className="meta" style={{marginTop:8}}>Collection: {COLLECTIONS.find(e=>e.id===w.coll).title}</div>}
           {w.wip && <div className="meta" style={{marginTop:8}}>Work in progress</div>}
-          <p>{w.desc}</p>
+          <p><Rich text={w.desc}/></p>
           <a className="meta" onClick={()=>go(w.cat)} style={{display:"block",marginBottom:28}}>More in {c.name} →</a>
           {w.unavailable ? <><div className="meta" style={{marginBottom:18}}>This piece is currently unavailable.</div><button className="btn" onClick={()=>ask(w,true)}>Ask about similar</button></> : <button className="btn" onClick={()=>ask(w)}>Ask about this piece</button>}
         </div>
