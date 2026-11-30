@@ -22,8 +22,9 @@ window.SITE = {
   },
 
   /* ---- Artist statement ---- */
-  statement: "In my work I'm trying catch the moments that would otherwise be {dust:lost}, before we realised it. \nMy work is an attempt to give these intangible things a form that can {slam:last}. \nI adore the {beauty:beauty} of things in the process of {melt:disappearing}: fading light, withering flower, seting sun. \nThe awareness that they will be gone forever makes me appreciate them more. \nI am drawn the possibility that an artwork can outlast the moment that inspired it. \n\nBy my work I want to make people stop for a moment in this {fast:fast-paced-world} to be captivated by its {breathe:n}everlasting beauty.",
-
+  /*statement: "In my work I'm trying catch the moments that would otherwise be {dust:lost}, before we realised it. \nMy work is an attempt to give these intangible things a form that can {slam:last}. \nI adore the {beauty:beauty} of things in the process of {melt:disappearing}: fading light, withering flower, seting sun. \nThe awareness that they will be gone forever makes me appreciate them more. \nI am drawn the possibility that an artwork can outlast the moment that inspired it. \n\nBy my work I want to make people stop for a moment in this {fast:fast-paced-world} to be captivated by its {breathe:n}everlasting beauty.",
+  */
+  statement: "W swoich pracach staram się uchwycić chwile, które w przeciwnym razie {dust:przepadłyby_bezpowrotnie},zanim byśmy się zorientowali.\n Moja twórczość jest próbą nadania tym ulotnym zjawiskom {slam:trwałej_formy}\nZachwyca mnie {beauty:piękno} rzeczy, które {melt:znikają}: bladnące światło, więdnące kwiaty, zachodzące słońce.\n Świadomość, że przepadną one na zawsze, sprawia, że ​​doceniam je jeszcze bardziej.\mFascynuje mnie myśl, że dzieło sztuki może przetrwać moment, który stał się dla niego inspiracją.\n\nPoprzez swoje prace pragnę skłonić ludzi do chwili zatrzymania się w tym __ {fast:pędzącym__świecie} – by mogli zachwycić się jego {breathe:nie}przemijającym pięknem.",
   /* ---- Branches of art. A new branch gets its own page and a tile on the main page. ---- */
   categories: [
   { id: "ceramic",  name: "Ceramic",  medium: "Stoneware, glaze", blurb: "Forms shaped by fire and ash" },
@@ -252,6 +253,22 @@ window.SITE = {
     thumb: "images-thumbs/space.jpg",
     images: [
       { src: "images/space.png", alt: "Front", caption: "Front" },
+    ],
+  },
+    {
+    id: "we_will_see_soon",
+    title: "The King's Gambit",
+    year: 2026,
+    category: "digital",
+    medium: "3D",
+    size: "",
+    status: "",               
+    featured: false,                   
+    ratio: 1,
+    description: "The Kings Gambit is a strategic action game where the ability to hide, cunning planning, and quick reactions are key to victory.\n It was a result of Polish National Championships in Computer Game Design 'Cyberiada' where my team 'WeWillSeeSoon' took of 5th place.\n I contributed as a 3D Artist in this project\n You can check out this game on Steam: https://store.steampowered.com/app/3873340/The_Kings_Gambit/ \Also you can look on other project I worked on with my team: https://wewillseesoon.itch.io/ ",
+    thumb: "images-thumbs/2LW3w_.jpg",
+    images: [
+      { src: "images/2LW3w_", alt: "Front", caption: "Front" },
     ],
   },
   {
