@@ -562,7 +562,8 @@ function Piece({ id, go, ask, ctx }){
             {vid ? <>
               <div className="vid"><iframe src={"https://www.youtube-nocookie.com/embed/"+vid+"?rel=0"} title={w.title} loading="lazy" referrerPolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowFullScreen/></div>
               <a className="meta" href={"https://www.youtube.com/watch?v="+vid} target="_blank" rel="noopener noreferrer" style={{display:"block",marginTop:12}}>Watch on YouTube ↗</a>
-            </> : <div key={id+"-"+sel} style={{animation:"emerge .9s both",position:"relative"}}> … keep your existing image block here … </div>}          {cur.caption && <div className="meta" style={{marginTop:12}}>{cur.caption}</div>}
+            </> : <div key={id+"-"+sel} style={{animation:"emerge .9s both",position:"relative"}}><Art w={w} v={cur.v||0} src={cur.src} alt={cur.alt} plain/></div>}          
+                  {cur.caption && <div className="meta" style={{marginTop:12}}>{cur.caption}</div>}
           {imgs.length>1 && <div className="thumbs">{imgs.map((m,k)=><div key={k} className={k===sel?"on":""} onClick={()=>setSel(k)}><Art w={{...w,ratio:1}} v={m.v||0} src={m.src} plain/></div>)}</div>}
         </div>
         <div>
